@@ -1,9 +1,36 @@
+# Node.js dependencies and caches
 node_modules/
+.npm/
+.cache/
+*.tsbuildinfo
+
+# Build and test outputs
+build/
 dist/
+out/
 coverage/
 .artifacts/
+*.o
+*.obj
+*.a
+*.so
+*.so.*
+*.dylib
+*.dll
+*.exe
+*.node
 *.log
+
+# Local environment files
 .env
 .env.*
 !.env.example
+.envrc
+.envrc.local
+.direnv/
+
+# OS and editor files
 .DS_Store
+Thumbs.db
+*.swp
+*.swo
