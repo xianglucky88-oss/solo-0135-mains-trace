@@ -1,0 +1,377 @@
+{
+  "project_shape": "fullstack",
+  "name": "工频去嗡",
+  "modules": [
+    {
+      "id": "read-wave",
+      "path": "domain/read-wave.js",
+      "responsibility": "readWave 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "pcm",
+        "invalid_input"
+      ]
+    },
+    {
+      "id": "processing",
+      "path": "domain/processing.js",
+      "responsibility": "clean 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "pcm",
+        "attenuation",
+        "full_protection"
+      ]
+    },
+    {
+      "id": "write-wave",
+      "path": "domain/write-wave.js",
+      "responsibility": "writeWave 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "pcm",
+        "zero_strength",
+        "partial_protection"
+      ]
+    },
+    {
+      "id": "segments",
+      "path": "domain/segments.js",
+      "responsibility": "segments 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "drift"
+      ]
+    },
+    {
+      "id": "candidates",
+      "path": "domain/candidates.js",
+      "responsibility": "candidates 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "drift",
+        "harmonics",
+        "weak_signal"
+      ]
+    },
+    {
+      "id": "confidence",
+      "path": "domain/confidence.js",
+      "responsibility": "confidence 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "drift",
+        "weak_signal"
+      ]
+    },
+    {
+      "id": "projection",
+      "path": "domain/projection.js",
+      "responsibility": "project 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "drift",
+        "stereo"
+      ]
+    },
+    {
+      "id": "harmonic-fit",
+      "path": "domain/harmonic-fit.js",
+      "responsibility": "harmonicFit 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "stereo",
+        "harmonics"
+      ]
+    },
+    {
+      "id": "model",
+      "path": "domain/model.js",
+      "responsibility": "model 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "stereo",
+        "attenuation"
+      ]
+    },
+    {
+      "id": "oscillator",
+      "path": "domain/oscillator.js",
+      "responsibility": "oscillator 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "harmonics"
+      ]
+    },
+    {
+      "id": "overlap",
+      "path": "domain/overlap.js",
+      "responsibility": "mixer 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "attenuation",
+        "zero_strength",
+        "partial_protection"
+      ]
+    },
+    {
+      "id": "metrics",
+      "path": "domain/metrics.js",
+      "responsibility": "metrics 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "attenuation",
+        "zero_strength",
+        "weak_signal"
+      ]
+    },
+    {
+      "id": "protection",
+      "path": "domain/protection.js",
+      "responsibility": "protection 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "full_protection",
+        "partial_protection"
+      ]
+    },
+    {
+      "id": "eligible",
+      "path": "domain/eligible.js",
+      "responsibility": "eligible 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "full_protection"
+      ]
+    },
+    {
+      "id": "taper",
+      "path": "domain/taper.js",
+      "responsibility": "taper 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "partial_protection"
+      ]
+    },
+    {
+      "id": "config",
+      "path": "domain/config.js",
+      "responsibility": "config 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "invalid_input"
+      ]
+    },
+    {
+      "id": "riff",
+      "path": "domain/riff.js",
+      "responsibility": "riff 为相关工作流提供领域规则或计算",
+      "used_by": [
+        "invalid_input"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "pcm",
+      "name": "WAV 往返",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "保留采样率、声道数和样本帧数",
+      "failure": "改变帧数会使修复音与原始录音错位",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 WAV 往返 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "read-wave",
+        "processing",
+        "write-wave"
+      ],
+      "verification": "node tools/workflows.js pcm"
+    },
+    {
+      "id": "drift",
+      "name": "工频漂移",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "窗级估计从约 49.5 Hz 移到 50.5 Hz",
+      "failure": "冻结基频会让后段残留嗡声",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 工频漂移 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "segments",
+        "candidates",
+        "confidence",
+        "projection"
+      ],
+      "verification": "node tools/workflows.js drift"
+    },
+    {
+      "id": "stereo",
+      "name": "分声道拟合",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "两个声道共享追踪频率并独立保存幅相",
+      "failure": "复用左声道模型会改变右声道正确内容",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 分声道拟合 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "projection",
+        "harmonic-fit",
+        "model"
+      ],
+      "verification": "node tools/workflows.js stereo"
+    },
+    {
+      "id": "harmonics",
+      "name": "谐波建模",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "倍频成分按基频的整数倍进入模型",
+      "failure": "单独将每个窄峰当倍频会破坏共同周期",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 谐波建模 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "candidates",
+        "harmonic-fit",
+        "oscillator"
+      ],
+      "verification": "node tools/workflows.js harmonics"
+    },
+    {
+      "id": "attenuation",
+      "name": "非零力度抵消",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "有嗡声片段产生可量测的移除 RMS",
+      "failure": "修复强度非零但没有效果会保留污染",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 非零力度抵消 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "model",
+        "processing",
+        "overlap",
+        "metrics"
+      ],
+      "verification": "node tools/workflows.js attenuation"
+    },
+    {
+      "id": "zero_strength",
+      "name": "零力度比对",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "零力度时导出合成样例的 PCM 与原样一致",
+      "failure": "零力度改变波形会破坏旁路对比",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 零力度比对 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "overlap",
+        "metrics",
+        "write-wave"
+      ],
+      "verification": "node tools/workflows.js zero_strength"
+    },
+    {
+      "id": "full_protection",
+      "name": "全段保护",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "整个保护范围内原样本保留且窗口标为受保护",
+      "failure": "受保护窗口生成抵消分量会破坏录音",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 全段保护 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "protection",
+        "eligible",
+        "processing"
+      ],
+      "verification": "node tools/workflows.js full_protection"
+    },
+    {
+      "id": "partial_protection",
+      "name": "局部保护",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "保护区量化样本完全相同，区外仍进行处理",
+      "failure": "重叠窗口发生渗漏会修改锁定样本",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 局部保护 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "protection",
+        "taper",
+        "overlap",
+        "write-wave"
+      ],
+      "verification": "node tools/workflows.js partial_protection"
+    },
+    {
+      "id": "weak_signal",
+      "name": "静音判定",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "静音窗拒绝追踪且移除量为零",
+      "failure": "低能量误锁会虚构嗡声",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 静音判定 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "candidates",
+        "confidence",
+        "metrics"
+      ],
+      "verification": "node tools/workflows.js weak_signal"
+    },
+    {
+      "id": "invalid_input",
+      "name": "文件及参数校验",
+      "entry": "POST /api/mains-trace/evaluate",
+      "success": "坏 WAV 和超范围阶数在计算前被拒绝",
+      "failure": "格式错解导致声道时轴不可用",
+      "steps": [
+        "提交示例或与示例兼容的变形输入",
+        "检查 文件及参数校验 的返回值及异常输入"
+      ],
+      "module_ids": [
+        "config",
+        "read-wave",
+        "riff"
+      ],
+      "verification": "node tools/workflows.js invalid_input"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      {
+        "id": "pcm",
+        "description": "保留采样率、声道数和样本帧数"
+      },
+      {
+        "id": "drift",
+        "description": "窗级估计从约 49.5 Hz 移到 50.5 Hz"
+      },
+      {
+        "id": "stereo",
+        "description": "两个声道共享追踪频率并独立保存幅相"
+      },
+      {
+        "id": "harmonics",
+        "description": "倍频成分按基频的整数倍进入模型"
+      },
+      {
+        "id": "attenuation",
+        "description": "有嗡声片段产生可量测的移除 RMS"
+      },
+      {
+        "id": "zero_strength",
+        "description": "零力度时导出合成样例的 PCM 与原样一致"
+      },
+      {
+        "id": "full_protection",
+        "description": "整个保护范围内原样本保留且窗口标为受保护"
+      },
+      {
+        "id": "partial_protection",
+        "description": "保护区量化样本完全相同，区外仍进行处理"
+      },
+      {
+        "id": "weak_signal",
+        "description": "静音窗拒绝追踪且移除量为零"
+      },
+      {
+        "id": "invalid_input",
+        "description": "坏 WAV 和超范围阶数在计算前被拒绝"
+      }
+    ]
+  }
+}

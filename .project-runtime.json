@@ -1,0 +1,56 @@
+{
+  "project_shape": "fullstack",
+  "language": "JavaScript",
+  "platforms": [
+    "Linux"
+  ],
+  "runtime": "Node.js >=22",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "pcm",
+      "command": "node tools/workflows.js pcm"
+    },
+    {
+      "workflow_id": "drift",
+      "command": "node tools/workflows.js drift"
+    },
+    {
+      "workflow_id": "stereo",
+      "command": "node tools/workflows.js stereo"
+    },
+    {
+      "workflow_id": "harmonics",
+      "command": "node tools/workflows.js harmonics"
+    },
+    {
+      "workflow_id": "attenuation",
+      "command": "node tools/workflows.js attenuation"
+    },
+    {
+      "workflow_id": "zero_strength",
+      "command": "node tools/workflows.js zero_strength"
+    },
+    {
+      "workflow_id": "full_protection",
+      "command": "node tools/workflows.js full_protection"
+    },
+    {
+      "workflow_id": "partial_protection",
+      "command": "node tools/workflows.js partial_protection"
+    },
+    {
+      "workflow_id": "weak_signal",
+      "command": "node tools/workflows.js weak_signal"
+    },
+    {
+      "workflow_id": "invalid_input",
+      "command": "node tools/workflows.js invalid_input"
+    }
+  ]
+}

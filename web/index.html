@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工频去嗡</title><link rel="stylesheet" href="/assets/workspace.css"></head>
+<body>
+<header><div><p>录音修复</p><h1>工频去嗡</h1></div><p>比较去嗡前后，从跟踪曲线和窗口证据检查有无误伤。</p></header>
+<main>
+<div class="toolbar"><button type="button" id="sample">载入示例</button><label class="upload">导入 PCM WAV <input id="file" type="file" accept=".wav,audio/wav"></label><button type="button" id="download" disabled>下载报告</button></div>
+<div aria-label="工作区"><div class="controls"><label>电源基准 <select id="nominal"><option value="50">50 Hz</option><option value="60">60 Hz</option></select></label><label>抵消力度 <input id="strength" type="range" min="0" max="1" step="0.05" value="0.9"></label><button id="apply" type="button">更新修复</button></div><div class="playback"><div><h2>原始录音</h2><audio id="original" controls></audio></div><div><h2>修复录音</h2><audio id="cleaned" controls></audio></div><button id="wav-export" type="button" disabled>下载修复 WAV</button></div><section><h2>工频随时间变化</h2><p id="summary"></p><canvas id="curve" width="850" height="290" role="img" aria-label="工频跟踪曲线"></canvas><table><thead><tr><th>窗口中心 / 秒</th><th>基频 / Hz</th><th>可用采样</th><th>判定</th></tr></thead><tbody id="windows"></tbody></table></section></div>
+<p id="status" role="status" aria-live="polite"></p>
+<details><summary>编辑素材 JSON</summary><textarea id="input" spellcheck="false" aria-label="素材 JSON"></textarea><button class="primary" type="button" id="evaluate">应用 JSON</button></details>
+</main><script type="module" src="/assets/app.js"></script>
+</body></html>

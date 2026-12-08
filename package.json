@@ -1,0 +1,13 @@
+{
+  "name": "solo-0135-mains-trace",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {"node": ">=22"},
+  "scripts": {
+    "start": "node server/main.js",
+    "build": "node tools/build.js",
+    "verify": "node tools/workflows.js",
+    "verify:http": "node tools/http-smoke.js"
+  }
+}
