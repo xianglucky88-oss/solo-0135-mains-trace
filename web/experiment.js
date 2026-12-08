@@ -1,9 +1,9 @@
 import { get } from './dom.js';
 import { runExperiment } from './client.js';
 
-export function experiment(workspace, { inputs = [], payload, render, clear }) {
-  const button = get('experiment');
-  const note = get('experiment-note');
+export function experiment(workspace, { inputs = [], payload, render, clear, request = runExperiment, buttonId = 'experiment', noteId = 'experiment-note' }) {
+  const button = get(buttonId);
+  const note = get(noteId);
   let current;
   const reset = () => {
     current?.abort();
@@ -27,7 +27,7 @@ export function experiment(workspace, { inputs = [], payload, render, clear }) {
     try {
       const data = await payload(source);
       if (job.signal.aborted) return;
-      const result = await runExperiment(data, job.signal);
+      const result = await request(data, job.signal);
       if (!job.signal.aborted) note.textContent = render(result, source);
     } catch (error) {
       if (!job.signal.aborted) note.textContent = error.message;

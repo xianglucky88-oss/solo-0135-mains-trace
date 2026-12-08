@@ -7,8 +7,11 @@ import { project } from './projection.js';
 import { protectedAudit } from './protected-audit.js';
 
 export function auditRestoration(input) {
-  const { audio, output, mask, estimates } = restore(input);
-  const delivery = readWave(writeWave(output, audio.rate));
+  const { audio, output, ...model } = restore(input);
+  return auditDelivery({ audio, ...model, delivery: readWave(writeWave(output, audio.rate)) });
+}
+
+export function auditDelivery({ audio, delivery, mask, estimates }) {
   const integrity = protectedAudit(audio, delivery, mask);
   const windows = segments(audio.frames, audio.rate).map((span, index) => {
     const { seconds, status, hz } = estimates[index];

@@ -55,6 +55,10 @@
     {
       "workflow_id": "audit",
       "command": "npm run verify:http"
+    },
+    {
+      "workflow_id": "plan",
+      "command": "npm run verify:depth"
     }
   ]
 }

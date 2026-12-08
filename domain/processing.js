@@ -6,7 +6,7 @@ import { harmonicFit } from './harmonic-fit.js';
 import { model } from './model.js';
 import { mixer } from './overlap.js';
 
-export function clean(audio, settings, mask) {
+export function restorationModel(audio, settings, mask) {
   const { tracks, rate, frames, channels } = audio;
   const mix = mixer(channels, frames);
   const estimates = [];
@@ -18,5 +18,10 @@ export function clean(audio, settings, mask) {
     mix.add(span.start, weights, fit?.map(components => model(components, rate, span.length)));
     estimates.push({ seconds: (span.start + span.length / 2) / rate, coverage: fraction, ...estimate, components: fit });
   }
-  return { estimates, output: mix.finish(tracks, settings.strength) };
+  return { estimates, render: strength => mix.finish(tracks, strength) };
+}
+
+export function clean(audio, settings, mask) {
+  const { estimates, render } = restorationModel(audio, settings, mask);
+  return { estimates, output: render(settings.strength) };
 }

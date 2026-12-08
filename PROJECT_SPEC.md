@@ -57,3 +57,17 @@
 - `domain/taper.js` 通过 `taper` 支撑 partial_protection。
 - `domain/config.js` 通过 `config` 支撑 invalid_input。
 - `domain/riff.js` 通过 `riff` 支撑 invalid_input。
+
+## 去嗡交付预算
+
+填写 2 至 7 档抵消力度和可编辑段的最大 RMS 改动，筛选可交付 WAV。
+
+`POST /api/mains-trace/plan` 接收 `{ audio, strengths, maxEditRms }`。档位共享工频拟合，每档回读最终量化 PCM，逐声道检查保护样本、新增削波和最差 3 dB 证据，选择满足预算的最低力度。保护区、量化完整性、频线证据、工频衰减或改动预算不合格时扣留该档，所有候选均失败时不生成可下载交付。
+
+- `domain/restoration-plan.js` 复用拟合并生成、回读和筛选最终 PCM。
+- `domain/delivery-budget.js` 在可编辑帧逐声道计算 RMS 改动并应用验收预算。
+
+- 预算读取实际量化后的 WAV，以改动最大的声道为准。
+- 候选按力度排序；预算以下且满足频线阈值和完整性的首个档位可发布。
+
+运行 `npm run verify:depth` 通过 HTTP 检验本节规则和边界。

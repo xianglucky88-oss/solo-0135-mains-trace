@@ -31,12 +31,19 @@ npm start
 
 `POST /api/mains-trace/audit` 接收 与 `/evaluate` 相同的修复参数，返回 `status`、逐声道样本完整性和逐窗投影，不包含 WAV 数据。
 
+## 去嗡交付预算
+
+填写 2 至 7 档抵消力度和可编辑段的最大 RMS 改动，筛选可交付 WAV。
+
+`POST /api/mains-trace/plan` 接收 `{ audio, strengths, maxEditRms }`。档位共享工频拟合，每档回读最终量化 PCM，逐声道检查保护样本、新增削波和最差 3 dB 证据，选择满足预算的最低力度。保护区、量化完整性、频线证据、工频衰减或改动预算不合格时扣留该档，所有候选均失败时不生成可下载交付。
+
 ## 验证
 
 ```sh
 npm run build
 npm run verify
 npm run verify:http
+npm run verify:depth
 ```
 
 构建命令校验源码语法并加载服务，工作流命令验证内置示例和输入边界，HTTP 检查从本地服务验证页面、资源、样例、计算和错误响应。独立测试套件延后。详见 [项目规格](PROJECT_SPEC.md)。

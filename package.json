@@ -8,6 +8,7 @@
     "start": "node server/main.js",
     "build": "node tools/build.js",
     "verify": "node tools/workflows.js",
-    "verify:http": "node tools/http-smoke.js"
+    "verify:http": "node tools/http-smoke.js",
+    "verify:depth": "node tools/depth-check.js"
   }
 }

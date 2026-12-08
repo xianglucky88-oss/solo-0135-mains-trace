@@ -8,7 +8,8 @@
       "responsibility": "readWave 为相关工作流提供领域规则或计算",
       "used_by": [
         "pcm",
-        "invalid_input"
+        "invalid_input",
+        "plan"
       ]
     },
     {
@@ -18,7 +19,8 @@
       "used_by": [
         "pcm",
         "attenuation",
-        "full_protection"
+        "full_protection",
+        "plan"
       ]
     },
     {
@@ -28,7 +30,8 @@
       "used_by": [
         "pcm",
         "zero_strength",
-        "partial_protection"
+        "partial_protection",
+        "plan"
       ]
     },
     {
@@ -65,7 +68,8 @@
       "used_by": [
         "drift",
         "stereo",
-        "audit"
+        "audit",
+        "plan"
       ]
     },
     {
@@ -161,7 +165,8 @@
       "path": "domain/restoration-audit.js",
       "responsibility": "在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。",
       "used_by": [
-        "audit"
+        "audit",
+        "plan"
       ]
     },
     {
@@ -178,6 +183,22 @@
       "responsibility": "检查实际交付声道的保护帧与新增满幅样本。",
       "used_by": [
         "audit"
+      ]
+    },
+    {
+      "id": "restoration-plan",
+      "path": "domain/restoration-plan.js",
+      "responsibility": "复用拟合并生成、回读和筛选最终 PCM。",
+      "used_by": [
+        "plan"
+      ]
+    },
+    {
+      "id": "delivery-budget",
+      "path": "domain/delivery-budget.js",
+      "responsibility": "在可编辑帧逐声道计算 RMS 改动并应用验收预算。",
+      "used_by": [
+        "plan"
       ]
     }
   ],
@@ -373,6 +394,27 @@
         "eligible"
       ],
       "verification": "npm run verify:http"
+    },
+    {
+      "id": "plan",
+      "name": "去嗡交付预算",
+      "entry": "POST /api/mains-trace/plan",
+      "success": "档位共享工频拟合，每档回读最终量化 PCM，逐声道检查保护样本、新增削波和最差 3 dB 证据，选择满足预算的最低力度。",
+      "failure": "保护区、量化完整性、频线证据、工频衰减或改动预算不合格时扣留该档，所有候选均失败时不生成可下载交付。",
+      "steps": [
+        "填写 2 至 7 档抵消力度和可编辑段的最大 RMS 改动，筛选可交付 WAV。",
+        "查看验证结果和相应的拒绝或扣留原因。"
+      ],
+      "module_ids": [
+        "restoration-plan",
+        "delivery-budget",
+        "processing",
+        "projection",
+        "read-wave",
+        "write-wave",
+        "restoration-audit"
+      ],
+      "verification": "npm run verify:depth"
     }
   ],
   "complexity": {
@@ -420,6 +462,14 @@
       {
         "id": "audit",
         "description": "在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。"
+      },
+      {
+        "id": "quantized-edit-budget",
+        "description": "预算读取实际量化后的 WAV，以改动最大的声道为准。"
+      },
+      {
+        "id": "least-qualified-strength",
+        "description": "候选按力度排序；预算以下且满足频线阈值和完整性的首个档位可发布。"
       }
     ]
   }

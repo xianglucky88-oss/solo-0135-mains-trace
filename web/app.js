@@ -1,6 +1,7 @@
 import { get, rows } from './dom.js';
 import { workspace } from './workspace.js';
 import { experiment } from './experiment.js';
+import { bindPlan } from './restoration-plan-panel.js';
 
 const restoration = workspace();
 const evidence = get('experiment-rows');
@@ -15,4 +16,6 @@ experiment(restoration, {
     return `${states[status]} · ${channels.join(' · ')}`;
   },
 });
+
+bindPlan(restoration);
 await restoration.load();
