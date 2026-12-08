@@ -5,11 +5,15 @@ import { writeWave } from './write-wave.js';
 import { clean } from './processing.js';
 import { metrics } from './metrics.js';
 
-export function evaluate(input) {
+export function restore(input) {
   const settings = config(input);
   const audio = readWave(settings.wav);
   const mask = protection(settings.protectedSpans, audio.rate, audio.frames);
-  const { estimates, output } = clean(audio, settings, mask);
+  return { audio, settings, mask, ...clean(audio, settings, mask) };
+}
+
+export function evaluate(input) {
+  const { audio, settings, estimates, output } = restore(input);
   return {
     version: 1, rate: audio.rate, frames: audio.frames, channels: audio.channels,
     nominal: settings.mains, protectedSpans: settings.protectedSpans, estimates,

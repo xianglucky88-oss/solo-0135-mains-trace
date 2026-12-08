@@ -1,37 +1,18 @@
-import { calculate, loadSample } from './client.js';
-import { downloadReport } from './download.js';
-import { editor } from './editor.js';
-import { get } from './dom.js';
-import { bindProduct, show } from './view.js';
+import { get, rows } from './dom.js';
+import { workspace } from './workspace.js';
+import { experiment } from './experiment.js';
 
-const input = editor(get('input'));
-const status = get('status');
-let report;
-let revision = 0;
-async function run(action) {
-  const current = ++revision;
-  status.textContent = '计算中…';
-  try {
-    const [next, source] = await action();
-    if (current !== revision) return;
-    show(next, source);
-    report = next;
-    get('download').disabled = false;
-    status.textContent = '已更新。';
-  } catch (error) {
-    if (current === revision) status.textContent = error.message;
-  }
-}
-async function compute(source) { return [await calculate(source), source]; }
-const evaluate = () => run(() => compute(input.read()));
-const demo = () => run(async () => {
-  const started = revision;
-  const model = await loadSample();
-  if (started === revision) input.replace(model);
-  return compute(model);
+const restoration = workspace();
+const evidence = get('experiment-rows');
+const states = { qualified: '通过', residual: '仍有超标残留', unverified: '缺少工频证据', integrity: '样本完整性未通过' };
+const windows = { weak: '强度不足', uncertain: '峰值不明确', protected: '受保护' };
+experiment(restoration, {
+  payload: applied => applied,
+  clear: () => rows(evidence, []),
+  render({ status, integrity, windows: checks }) {
+    rows(evidence, checks.flatMap(check => check.channels.length ? check.channels.map(channel => [check.seconds.toFixed(3), channel.channel + 1, check.hz.toFixed(2), channel.attenuationDb?.toFixed(1)]) : [[check.seconds.toFixed(3), '—', '—', windows[check.status]]]));
+    const channels = integrity.map(({ channel, protectedFrames, changed, newRailSamples }) => `声道 ${channel + 1}：保护 ${protectedFrames}，变化 ${changed}，新增满幅 ${newRailSamples}`);
+    return `${states[status]} · ${channels.join(' · ')}`;
+  },
 });
-get('evaluate').addEventListener('click', evaluate);
-get('sample').addEventListener('click', demo);
-get('download').addEventListener('click', () => { if (report) downloadReport(report); });
-bindProduct({ input, evaluate, report: () => report, status });
-await demo();
+await restoration.load();

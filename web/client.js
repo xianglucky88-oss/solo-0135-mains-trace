@@ -8,8 +8,11 @@ async function read(path, options) {
 }
 
 export const loadSample = () => read('sample');
-export function calculate(input) {
-  return read('evaluate', {
-    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+function post(path, input, signal) {
+  return read(path, {
+    method: 'POST', signal, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
   });
 }
+
+export const calculate = input => post('evaluate', input);
+export const runExperiment = (input, signal) => post('audit', input, signal);

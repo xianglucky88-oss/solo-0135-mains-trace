@@ -13,6 +13,14 @@
 
 生产接口为 `GET /api/mains-trace/sample` 和 `POST /api/mains-trace/evaluate`。对照试听、窗级工频曲线、分声道移除量、修复 WAV 与 JSON 证据。
 
+## 修复交付检查
+
+`POST /api/mains-trace/audit` 接收 与 `/evaluate` 相同的修复参数，返回 `status`、逐声道样本完整性和逐窗投影，不包含 WAV 数据。
+
+在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。 仅比较总音量会把同频残留算成改善；处理末端的量化可能引入样本问题。
+
+验证命令为 `npm run verify:http`。
+
 ## 可观察工作流
 
 | 工作流 | 成功结果 | 可见失败判据 | 校验 ID |

@@ -25,6 +25,12 @@ npm start
 - `POST /api/mains-trace/evaluate` 接收 `Content-Type: application/json` 的版本 1 输入，返回领域报告。
 - 请求正文最大 4 MiB。格式错误返回 400，业务输入不合法返回 422，超过正文大小返回 413。
 
+## 修复交付检查
+
+更新修复参数后点击「检查导出的 PCM」。每个可测工频投影要求至少 3 dB 衰减，保护帧逐样本检查，新增满幅或证据不足有独立判定。
+
+`POST /api/mains-trace/audit` 接收 与 `/evaluate` 相同的修复参数，返回 `status`、逐声道样本完整性和逐窗投影，不包含 WAV 数据。
+
 ## 验证
 
 ```sh

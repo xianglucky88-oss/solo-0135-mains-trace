@@ -18,16 +18,38 @@ try {
   const post = body => fetch(`${origin}${api}/evaluate`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
   });
-  const result = await post(JSON.stringify(model));
-  assert.equal(result.status, 200);
-  assert.equal((await result.json()).version, 1);
+  const legacy = await post(JSON.stringify(model));
+  assert.equal(legacy.status, 200);
+  assert.equal((await legacy.json()).version, 1);
   const malformed = await post('{');
   assert.equal(malformed.status, 400);
   const invalid = await post('{}');
   assert.equal(invalid.status, 422);
   const missing = await fetch(`${origin}/assets/unknown.js`);
   assert.equal(missing.status, 404);
-  console.log('HTTP 首页、资源、示例、计算与错误处理均通过');
+  const submit = async (operation, input, expected = 200) => {
+    const response = await fetch(`${origin}${api}/${operation}`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(input),
+    });
+    const data = await response.json();
+    assert.equal(response.status, expected, data.error);
+    return data;
+  };
+  const experiment = (input, expected) => submit('audit', input, expected);
+
+
+  const result = await experiment(model);
+  assert.ok(result.integrity.every(channel => channel.protectedFrames > 0 && channel.changed === 0));
+  const tracked = result.windows.filter(window => window.status === 'tracked');
+  assert.ok(tracked.length > 0 && tracked.some(window => window.channels.some(channel => channel.attenuationDb >= 3)));
+  const unchanged = await experiment({ ...model, strength: 0 });
+  assert.equal(unchanged.status, 'residual');
+  assert.ok(unchanged.windows.every(window => window.channels.every(channel => channel.attenuationDb === 0)));
+  const protectedOnly = await experiment({ ...model, protectedSpans: [[0, 2]] });
+  assert.equal(protectedOnly.status, 'unverified');
+  assert.ok(protectedOnly.windows.every(window => window.channels.length === 0));
+  await experiment({ ...model, strength: 2 }, 422);
+  console.log('HTTP 与修复前后工频投影、逐样本保护和证据不足通过');
 } finally {
   server.close();
 }

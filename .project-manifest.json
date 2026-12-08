@@ -64,7 +64,8 @@
       "responsibility": "project 为相关工作流提供领域规则或计算",
       "used_by": [
         "drift",
-        "stereo"
+        "stereo",
+        "audit"
       ]
     },
     {
@@ -127,7 +128,8 @@
       "path": "domain/eligible.js",
       "responsibility": "eligible 为相关工作流提供领域规则或计算",
       "used_by": [
-        "full_protection"
+        "full_protection",
+        "audit"
       ]
     },
     {
@@ -152,6 +154,30 @@
       "responsibility": "riff 为相关工作流提供领域规则或计算",
       "used_by": [
         "invalid_input"
+      ]
+    },
+    {
+      "id": "restoration-audit",
+      "path": "domain/restoration-audit.js",
+      "responsibility": "在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。",
+      "used_by": [
+        "audit"
+      ]
+    },
+    {
+      "id": "evaluate",
+      "path": "domain/evaluate.js",
+      "responsibility": "编排输入设置、还原处理和产物编码。",
+      "used_by": [
+        "audit"
+      ]
+    },
+    {
+      "id": "protected-audit",
+      "path": "domain/protected-audit.js",
+      "responsibility": "检查实际交付声道的保护帧与新增满幅样本。",
+      "used_by": [
+        "audit"
       ]
     }
   ],
@@ -328,6 +354,25 @@
         "riff"
       ],
       "verification": "node tools/workflows.js invalid_input"
+    },
+    {
+      "id": "audit",
+      "name": "修复交付检查",
+      "entry": "POST /api/mains-trace/audit",
+      "success": "在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。",
+      "failure": "仅比较总音量会把同频残留算成改善；处理末端的量化可能引入样本问题。",
+      "steps": [
+        "更新修复参数后点击「检查导出的 PCM」。每个可测工频投影要求至少 3 dB 衰减，保护帧逐样本检查，新增满幅或证据不足有独立判定。",
+        "查看返回值及有效、缺失或异常输入的判定。"
+      ],
+      "module_ids": [
+        "restoration-audit",
+        "evaluate",
+        "protected-audit",
+        "projection",
+        "eligible"
+      ],
+      "verification": "npm run verify:http"
     }
   ],
   "complexity": {
@@ -371,6 +416,10 @@
       {
         "id": "invalid_input",
         "description": "坏 WAV 和超范围阶数在计算前被拒绝"
+      },
+      {
+        "id": "audit",
+        "description": "在同一频率和同一权窗上量测量化后 PCM 的工频残留，并校验保护帧和新增满幅样本。"
       }
     ]
   }
